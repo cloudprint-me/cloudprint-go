@@ -1,0 +1,64 @@
+name: Go SDK
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        go: ['1.26.x', '1.27.x']
+    env:
+      GOTOOLCHAIN: local
+      GOWORK: "off"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version: ${{ matrix.go }}
+      - run: go mod download
+      - run: go mod verify
+      - run: go mod tidy -diff
+      - run: go run ./internal/openapi check
+      - run: |
+          files=$(gofmt -l .)
+          test -z "$files" || { echo "$files"; exit 1; }
+      - run: go vet ./...
+      - uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9
+        if: matrix.go == '1.27.x'
+        with:
+          version: v2.16.0
+          args: ./...
+      - run: go build ./...
+      - run: go test ./...
+      - run: go test -race ./...
+      - name: Check statement coverage
+        if: matrix.go == '1.27.x'
+        run: sh scripts/coverage.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: matrix.go == '1.27.x'
+        with:
+          name: go-coverage
+          path: coverage.out
+          if-no-files-found: error
+          retention-days: 7
+      - name: Check public OpenAPI contract
+        if: github.event_name != 'pull_request' && matrix.go == '1.27.x'
+        run: |
+          curl --fail --silent --show-error --max-time 30 https://public-api.cloudprint.me/openapi.json -o "$RUNNER_TEMP/openapi.json"
+          CLOUDPRINT_OPENAPI="$RUNNER_TEMP/openapi.json" go test -count=1 -run '^TestOpenAPI$' ./...
+      - name: Check dependencies against the Go vulnerability database
+        if: matrix.go == '1.27.x'
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@v1.11.0
+          govulncheck ./...

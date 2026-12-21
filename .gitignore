@@ -1,0 +1,13 @@
+*.test
+*.out
+/coverage.xml
+/cloudprint-go.tar.gz
+*.prof
+*.pem
+*.key
+.env
+.env.*
+.DS_Store
+.idea/
+.vscode/
+vendor/
