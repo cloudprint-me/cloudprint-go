@@ -2,6 +2,7 @@
 
 # CloudPrint SDK for Go
 
+[![Release](https://img.shields.io/github/v/release/cloudprint-me/cloudprint-go)](https://pkg.go.dev/github.com/cloudprint-me/cloudprint-go)
 [![Go 1.26+](https://img.shields.io/badge/Go-1.26%2B-00ADD8?logo=go&logoColor=white)](https://go.dev/dl/)
 [![CI](https://github.com/cloudprint-me/cloudprint-go/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/cloudprint-me/cloudprint-go/actions/workflows/ci.yml?query=branch%3Amain)
 [![Coverage 91.4%](https://img.shields.io/badge/coverage-91.4%25-blue)](https://github.com/cloudprint-me/cloudprint-go/actions/workflows/ci.yml?query=branch%3Amain)
