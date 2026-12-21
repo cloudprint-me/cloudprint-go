@@ -73,6 +73,32 @@ func TestUnauthorizedReplay(t *testing.T) {
 
 func tokenName(n int) string { return fmt.Sprintf("token-%d", n) }
 
+func TestConcurrentCallersShareTokenRefresh(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		release := make(chan struct{})
+		var calls atomic.Int32
+		c := account(func(*http.Request) (*http.Response, error) {
+			calls.Add(1)
+			<-release
+			return oauth("shared", 3600), nil
+		})
+		for range 2 {
+			go func() {
+				token, err := c.AccessToken(t.Context())
+				if err != nil || token.Value() != "shared" {
+					t.Errorf("expected the shared token, got error %v", err)
+				}
+			}()
+		}
+		synctest.Wait() // Both callers must be waiting before the exchange can finish.
+		close(release)
+		synctest.Wait()
+		if calls.Load() != 1 {
+			t.Errorf("got %d token requests, want one", calls.Load())
+		}
+	})
+}
+
 func TestConcurrentRefreshAndLateUnauthorized(t *testing.T) {
 	const workers = 16
 	var tokens, stale, success atomic.Int32

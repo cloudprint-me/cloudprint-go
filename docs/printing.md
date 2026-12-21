@@ -1,6 +1,8 @@
 # Printing with Go
 
-Use an [Account API Client](https://github.com/cloudprint-me/cloudprint-go/blob/main/README.md#list-your-printers) for your own printers or an [installation client](https://github.com/cloudprint-me/cloudprint-go/blob/main/docs/platform.md) for a customer. Pass the client to the functions below.
+Use an [Account API Client](https://github.com/cloudprint-me/cloudprint-go/blob/main/README.md#getting-started) for your own printers or an [installation client](https://github.com/cloudprint-me/cloudprint-go/blob/main/docs/platform.md) for a customer. Pass the client to the functions below.
+
+![Your Go app sends a job to the CloudPrint API. CloudPrint Agent delivers it to the printer.](https://raw.githubusercontent.com/cloudprint-me/.github/main/assets/print-flow.jpg)
 
 ## Permissions and pagination
 
@@ -16,7 +18,7 @@ Use `AllPrinters`, `AllAgents` or a resource's `All` method to range over indivi
 
 ## Submit and track a job
 
-Choose a printer by its stored ID. Check `Status`, `Capabilities`, `Endpoint` and `StatusEvidence` for the selected media and print mode.
+**The print functions below submit real jobs when called with a live client.** Choose a printer by its stored ID. Check `Status`, `Capabilities`, `Endpoint` and `StatusEvidence` for the selected media and print mode.
 
 **Save a unique idempotency key before each intended print.** Use 1–128 visible ASCII characters without spaces. Reuse that key and the identical payload only to recover the same operation. Give an intentional reprint a new key. Empty print keys omit the header and offer no deduplication.
 

@@ -38,6 +38,26 @@ func (exampleTransport) RoundTrip(r *http.Request) (*http.Response, error) {
 	return &http.Response{StatusCode: status, Body: io.NopCloser(strings.NewReader(body))}, nil
 }
 
+// List printers with a bearer token. The example uses an in-memory transport.
+func Example() {
+	opts := cloudprint.Options{HTTPClient: &http.Client{Transport: exampleTransport{}}}
+	client, err := cloudprint.NewClientWithToken("sample", opts)
+	if err != nil {
+		panic(err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	for printer, err := range client.AllPrinters(ctx, cloudprint.ListOptions{}) {
+		if err != nil {
+			panic(err)
+		}
+		fmt.Println(printer.Name, printer.Status)
+	}
+	// Output: Front desk online
+}
+
+// Follow the cursor explicitly when the application needs one page at a time.
 func ExampleClient_ListPrinters() {
 	opts := cloudprint.Options{HTTPClient: &http.Client{Transport: exampleTransport{}}}
 	client, err := cloudprint.NewClient("demo", "example", nil, opts)
@@ -64,6 +84,7 @@ func ExampleClient_ListPrinters() {
 	// Output: Front desk online
 }
 
+// Submit two copies of a previously uploaded document as one print job.
 func ExamplePrintJobs_Create() {
 	opts := cloudprint.Options{HTTPClient: &http.Client{Transport: exampleTransport{}}}
 	client, err := cloudprint.NewClient("demo", "example", nil, opts)
@@ -75,7 +96,7 @@ func ExamplePrintJobs_Create() {
 
 	job, err := client.PrintJobs().Create(ctx, cloudprint.PrintRequest{
 		PrinterID:      "0198b5c4-5ca1-7000-8000-000000000001",
-		IdempotencyKey: "invoice-1042-v1",
+		IdempotencyKey: "invoice-1044",
 		Options:        cloudprint.PrintOptions{Copies: 2},
 	}, "0198b5c4-5ca1-7000-8000-000000000002")
 	if err != nil {

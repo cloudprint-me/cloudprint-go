@@ -1,6 +1,14 @@
-// Package cloudprint provides server-side clients for the CloudPrint public API.
-// Reuse clients across goroutines. Keep one Client per credential, installation
-// and permission set. All network methods take a context for cancellation.
+// Package cloudprint is the official Go SDK for remote printing with CloudPrint.
+// Send PDFs, ZPL shipping labels and receipts to local printers from Go services.
+//
+// Use [NewClient] with an Account API Client to list printers with
+// [Client.AllPrinters] and submit jobs with [Client.PrintJobs]. For customer
+// accounts, use [NewApplication] and [Application.Installation].
+//
+// Reuse a client across goroutines for the same credentials, installation and
+// permissions. Pass a context with a deadline to each network call. Save a
+// unique [PrintRequest.IdempotencyKey] before submitting a job and reuse it
+// only when retrying the same request.
 package cloudprint
 
 import (

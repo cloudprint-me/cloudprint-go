@@ -2,6 +2,10 @@
 
 ## Account clients
 
+![Install CloudPrint Agent, link the computer to your account and select a printer.](https://raw.githubusercontent.com/cloudprint-me/.github/main/assets/agent-setup.jpg)
+
+[Connect a printer](https://cloudprint.me/docs/getting-started/) and [configure an Account API Client](https://github.com/cloudprint-me/cloudprint-go/blob/main/README.md#getting-started).
+
 Reuse a client across goroutines. Keep a separate client for each credential, installation and permission set. Pass an explicit least-privilege list when creating it. A nil list requests all granted permissions. An empty non-nil list is invalid.
 
 ### Use an existing access token
@@ -138,4 +142,14 @@ go run github.com/cloudprint-me/cloudprint-go/examples
 
 The demo lists printers, submits a [sample invoice](https://github.com/cloudprint-me/cloudprint-go/blob/main/examples/invoice.pdf), a ZPL label and a URL, checks a job, handles a rate limit and accesses a managed account. The [in-memory transport](https://github.com/cloudprint-me/cloudprint-go/blob/main/examples/offline.go) has no network fallback. The demo reads no credentials and never sends a real print. The first build may download Go dependencies.
 
-For a real print, follow the [PDF printing example](https://github.com/cloudprint-me/cloudprint-go/blob/main/README.md#print-a-pdf).
+## Send a PDF from the command line
+
+**This command submits a real print job.** Follow the [account setup](https://github.com/cloudprint-me/cloudprint-go/blob/main/README.md#getting-started) with `documents:write` and `print_jobs:write`. Set `CLOUDPRINT_PRINTER_ID` to the intended printer ID, `CLOUDPRINT_FILE` to the absolute path of a PDF and `CLOUDPRINT_IDEMPOTENCY_KEY` to a unique key saved for this job.
+
+Check the printer and document before running the [print command](https://github.com/cloudprint-me/cloudprint-go/blob/main/examples/print/main.go).
+
+```sh
+go run github.com/cloudprint-me/cloudprint-go/examples/print --send
+```
+
+Save the returned job ID. Use it to [check job status](https://github.com/cloudprint-me/cloudprint-go/blob/main/README.md#check-job-status) with `print_jobs:read`.
